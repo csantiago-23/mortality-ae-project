@@ -1,5 +1,9 @@
 # Mortality Actual-to-Expected (A/E) Experience Study
 
+**Interactive dashboard:** [View on Tableau Public](https://public.tableau.com/views/MortalityAEDashboard/MortalityAEDashboard)
+
+![Dashboard](images/dashboard.png)
+
 I built a Python and SQL (DuckDB) pipeline on 29M+ rows of Society of Actuaries industry mortality data (2012–2019) to test how well the 2015 VBT table predicts actual deaths, and validated it by matching the SOA's published A/E results. Deaths ran 3–9% above expected while claim dollars ran 4–14% below, because small policies drive the death count and large policies drive the dollars. The biggest gap is right after underwriting: small policies (under $100K) had 2.9× the expected deaths in their first year versus 1.13× for larger ones, which suggests the table's early-year discount is too generous for small policies.
 
 ## Key Findings
@@ -30,6 +34,7 @@ The raw data (12 GB) is not included in this repo.
 - `build_tables.py`: builds every A/E table as CSV
 - `explore/`: one-off analysis queries
 - `tableau/`: output tables for the dashboard
+- `images/`: dashboard screenshot
 
 ## Next Steps
-Tableau dashboard, Poisson GLM, Bühlmann credibility, and pricing impact.
+Poisson GLM, Bühlmann credibility, and pricing impact, mortality forecasting.
