@@ -1,6 +1,6 @@
 import duckdb
 import os
-from core import PARQUET, CORE
+from core import PARQUET, CORE, DURATION_BAND, SIZE_GROUP
 
 os.makedirs("tableau", exist_ok=True)
 
