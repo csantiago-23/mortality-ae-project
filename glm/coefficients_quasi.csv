@@ -1,0 +1,19 @@
+,multiplier,lower_95,upper_95,p_value
+Intercept,0.935,0.916,0.955,0.0
+C(Sex)[T.M],1.028,1.021,1.036,0.0
+"C(Smoker_Status, Treatment('NS'))[T.S]",1.012,0.997,1.026,0.118
+"C(Smoker_Status, Treatment('NS'))[T.U]",0.942,0.932,0.952,0.0
+"C(size_group, Treatment('100K+'))[T.Under 100K]",1.374,1.356,1.393,0.0
+"C(duration_band, Treatment('11-15'))[T.01]",1.472,1.374,1.577,0.0
+"C(duration_band, Treatment('11-15'))[T.02]",1.305,1.227,1.387,0.0
+"C(duration_band, Treatment('11-15'))[T.03]",1.186,1.122,1.254,0.0
+"C(duration_band, Treatment('11-15'))[T.04-05]",1.083,1.042,1.125,0.0
+"C(duration_band, Treatment('11-15'))[T.06-10]",1.011,0.987,1.037,0.371
+"C(duration_band, Treatment('11-15'))[T.16-25]",1.04,1.02,1.06,0.0
+"C(duration_band, Treatment('11-15'))[T.26+]",0.951,0.933,0.97,0.0
+"C(age_band, Treatment('60-69'))[T.40-49]",1.048,1.017,1.08,0.002
+"C(age_band, Treatment('60-69'))[T.50-59]",1.058,1.038,1.079,0.0
+"C(age_band, Treatment('60-69'))[T.70-79]",0.972,0.959,0.985,0.0
+"C(age_band, Treatment('60-69'))[T.80+]",0.889,0.878,0.9,0.0
+"C(age_band, Treatment('60-69'))[T.<40]",1.223,1.166,1.283,0.0
+year_c,0.995,0.994,0.997,0.0
