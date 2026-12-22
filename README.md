@@ -4,13 +4,14 @@
 
 ![Dashboard](images/dashboard.png)
 
-I built a Python and SQL (DuckDB) pipeline on 29M+ rows of Society of Actuaries industry mortality data (2012–2019) to test how well the 2015 VBT table predicts actual deaths, and validated it by matching the SOA's published A/E results. Deaths ran 3–9% above expected while claim dollars ran 4–14% below, because small policies drive the death count and large policies drive the dollars. I then fit a quasi-Poisson GLM to separate the drivers of A/E: after controlling for mix, **face amount is the largest driver (+37% A/E for policies under $100K)**, while the apparent smoker effect disappears. In an out-of-sample back-test on 2018–2019, the GLM predicted total deaths within **0.9%**, compared with 2.5% for a flat adjustment.
+I built a Python and SQL (DuckDB) pipeline on 29M+ rows of Society of Actuaries industry mortality data (2012–2019) to test how well the 2015 VBT table predicts actual deaths, and validated it by matching the SOA's published A/E results. Deaths ran 3–9% above expected while claim dollars ran 4–14% below, because small policies drive the death count and large policies drive the dollars. I then fit a quasi-Poisson GLM to separate the drivers of A/E: after controlling for mix, **face amount is the largest driver (+37% A/E for policies under $100K)**, while the apparent smoker effect disappears. In an out-of-sample back-test on 2018–2019, the GLM predicted total deaths within **0.9%**, compared with 2.5% for a flat adjustment. Finally, I built an Excel pricing model showing that the 2015 VBT would **underprice 20-year term policies under $100K by 21–57%**.
 
 ## Key Findings
 - **Count vs. amount A/E by year:** count 1.09 → 1.03, amount 0.96 → 0.86
 - **Policy size:** A/E falls from ~1.11 under $10K to ~0.76 for $10M+
 - **Selection effect:** first-year A/E is 2.88 for policies under $100K vs. 1.13 for $100K+; both converge near 1.0 by duration 26+
 - **Smokers (one-way):** male smoker A/E is 1.21, the highest of any group. The GLM shows this is mostly mix (see below).
+- **Pricing impact:** applying the GLM to a 20-year term policy raises premiums 21–57% for small policies, while large-policy errors range from +14% to −10% depending on issue age.
 
 ## GLM: Separating the Drivers of A/E
 
@@ -47,6 +48,20 @@ The model was fit on 4,505 experience segments (2012–2019, Core filter). The P
 
 The biggest gain is in early durations: the flat adjustment missed year-1 deaths by 33.5%, the GLM by 1.3%. The main limitation is that the GLM overpredicts ages 40–69 by 2–5%, likely because A/E fell faster in 2019 than the fitted trend.
 
+## Excel Pricing Model: What the A/E Findings Mean for Price
+
+![Excel pricing summary](images/excel_summary.png)
+
+`excel/term_pricing_model.xlsx` prices a 20-year term policy from 2015 VBT select rates, exported from the ILEC data with `export_rates.py`. It uses the **equivalence principle**: net premium = PV of death benefits ÷ PV of a $1 annual premium. It then applies the GLM's A/E multipliers (sex, smoker, size, policy year and attained age) year by year, to show how the experience study changes the price. Users change the inputs (age, sex, smoker status, face amount, interest rate) and every premium, table and chart updates automatically.
+
+**Findings (male non-smoker, 20-year term):**
+- The 2015 VBT underprices policies under $100K by **21–57%** at every issue age, with the largest gap at young ages.
+- For $100K+ policies, the error runs from **+14% (age 25) to −10% (age 65)**, so the table overcharges older, larger policies.
+- The main driver is early-duration mortality: year-1 A/E is about 2.3× for small policies.
+- Sex and smoker status change results by under 3 points, since the VBT already prices them well.
+
+**Assumptions:** 4% interest, 20% expense and profit load, no lapses; A/E factors from the quasi-Poisson GLM applied multiplicatively.
+
 ## Data
 Society of Actuaries Individual Life Experience Committee (ILEC) data, 2012–2019,
 from the [SOA report page](https://www.soa.org/resources/research-reports/2024/ilec-mort-2012-19).
@@ -57,6 +72,8 @@ The raw data (12 GB) is not included in this repo.
 - **Core filter** (matching the SOA report): issue age 18+, excluding post-level term
 - **Validation:** results reconciled to the SOA's published A/E figures
 - **GLM:** Poisson GLM with log link and a log(expected) offset, quasi-Poisson standard errors, back-tested out of sample
+- **Pricing:** equivalence-principle net premiums from VBT select rates, adjusted by GLM A/E factors, with sensitivity tables by issue age and policy size
+
 
 ## How to Run
 1. `python3 -m pip install -r requirements.txt`
@@ -66,6 +83,8 @@ The raw data (12 GB) is not included in this repo.
 5. `python3 glm_segments.py` builds the GLM segment table into `glm/`
 6. `python3 glm_fit.py` fits the GLM and saves the multipliers
 7. `python3 glm_backtest.py` runs the 2018–2019 back-test
+8. `python3 export_rates.py` exports VBT rates to `excel/vbt_rates.csv`; open `excel/term_pricing_model.xlsx` to price policies
+
 
 ## Project Structure
 - `convert.py`: raw text → Parquet
@@ -75,12 +94,14 @@ The raw data (12 GB) is not included in this repo.
 - `glm_explore.py`: one-way A/E checks by variable
 - `glm_fit.py`: fits Poisson and quasi-Poisson GLMs
 - `glm_backtest.py`: out-of-sample back-test
+- `export_rates.py`: exports 2015 VBT select rates for the Excel model
 - `explore/`: one-off analysis queries
 - `tableau/`: output tables for the dashboard
 - `glm/`: GLM inputs and outputs (segments, coefficients, back-test)
-- `images/`: dashboard screenshot
+- `excel/`: term pricing model and VBT rate table
+- `images/`: dashboard and pricing model screenshots
 
 ## Next Steps
 - Bühlmann credibility: blend company experience with the industry table
-- Pricing impact of the size and duration findings
+- Add lapses to the pricing model to capture anti-selective lapse
 - Mortality forecasting (Lee-Carter)
