@@ -1,5 +1,9 @@
 # Mortality Actual-to-Expected (A/E) Experience Study
 
+## Why I Built This
+
+I'm a Statistics & Data Science student at UC Santa Barbara preparing for an actuarial career. I wanted to work with real industry data instead of textbook examples, so I took on the SOA's full 2012–2019 mortality dataset while I was still learning SQL and Python. The goal was simple: test whether the industry's standard mortality table actually matches what happens, and if not, why.
+
 **Interactive dashboard:** [View on Tableau Public](https://public.tableau.com/views/MortalityAEDashboard/MortalityAEDashboard)
 
 ![Dashboard](images/dashboard.png)
@@ -61,6 +65,18 @@ The biggest gain is in early durations: the flat adjustment missed year-1 deaths
 - Sex and smoker status change results by under 3 points, since the VBT already prices them well.
 
 **Assumptions:** 4% interest, 20% expense and profit load, no lapses; A/E factors from the quasi-Poisson GLM applied multiplicatively.
+
+## Decisions & What I Learned
+
+- **DuckDB over pandas.** The raw file is 12 GB, more than my laptop's memory. DuckDB queries Parquet files directly from disk, so I could run SQL on 29M+ rows without loading them all at once.
+- **Parquet over the raw text file.** Converting once made every later query much faster, and it let me delete the 12 GB text file after my disk filled up.
+- **Validate before analyzing.** I didn't trust any result until my A/E ratios matched the SOA's published report. That check caught several filter mistakes early.
+- **One source of truth.** When the same duration, size and age groupings were needed in several scripts, I moved them into `core.py` so every output used identical definitions.
+- **Quasi-Poisson instead of plain Poisson.** My first GLM looked extremely precise, but the dispersion test showed the data varied 14× more than Poisson assumes. Correcting for that made the smoker effect no longer significant, the most important lesson of the project.
+- **A back-test, not just a good fit.** A model that only describes data it has seen proves little, so I held out 2018–2019 and predicted it.
+- **Excel for pricing.** Actuaries price in Excel, so I built the pricing model there to show how the GLM findings turn into a premium.
+
+**What I'd do next:** add lapses to the pricing model, apply Bühlmann credibility, and compare the GLM against gradient boosting.
 
 ## Data
 Society of Actuaries Individual Life Experience Committee (ILEC) data, 2012–2019,
